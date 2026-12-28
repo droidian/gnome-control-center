@@ -98,6 +98,22 @@ template $CcPowerPanel: $CcPanel {
               }
             }
 
+            Adw.PreferencesGroup charge_limit_group {
+              visible: false;
+              title: _("Charge Limit");
+
+              Adw.SwitchRow charge_limit_row {
+                title: _("Limit charging");
+                subtitle: _("Stop charging when the battery reaches the limit below");
+              }
+
+              Adw.SpinRow charge_limit_value_row {
+                title: _("Charge limit");
+                subtitle: _("Stop charging at this percentage");
+                adjustment: charge_limit_adj;
+              }
+            }
+
             Adw.PreferencesGroup device_section {
               title: _("Connected Devices");
 
@@ -321,4 +337,12 @@ template $CcPowerPanel: $CcPanel {
       };
     };
   };
+}
+
+Adjustment charge_limit_adj {
+  lower: 20.0;
+  upper: 95.0;
+  step-increment: 5.0;
+  page-increment: 5.0;
+  value: 50.0;
 }

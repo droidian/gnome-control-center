@@ -65,6 +65,9 @@ struct _CcPowerPanel
   GtkListBox        *battery_listbox;
   AdwSwitchRow      *battery_percentage_row;
   AdwPreferencesGroup *battery_bim_group;
+  AdwPreferencesGroup *charge_limit_group;
+  AdwSwitchRow      *charge_limit_row;
+  AdwSpinRow        *charge_limit_value_row;
   AdwSwitchRow      *battery_bim_row;
   AdwSpinRow        *battery_bim_row_max;
   AdwSpinRow        *battery_bim_row_min;
@@ -104,6 +107,7 @@ struct _CcPowerPanel
   GSettings     *session_settings;
   GSettings     *interface_settings;
   GSettings     *bim_settings;
+  GSettings     *charge_limit_settings;
   UpClient      *up_client;
   GPtrArray     *devices;
   gboolean       has_batteries;
@@ -1428,6 +1432,7 @@ cc_power_panel_dispose (GObject *object)
   g_clear_object (&self->session_settings);
   g_clear_object (&self->interface_settings);
   g_clear_object (&self->bim_settings);
+  g_clear_object (&self->charge_limit_settings);
   g_clear_pointer (&self->devices, g_ptr_array_unref);
   g_clear_object (&self->up_client);
   g_clear_object (&self->iio_proxy);
@@ -1464,6 +1469,9 @@ cc_power_panel_class_init (CcPowerPanelClass *klass)
   gtk_widget_class_bind_template_child (widget_class, CcPowerPanel, battery_bim_row);
   gtk_widget_class_bind_template_child (widget_class, CcPowerPanel, battery_bim_row_max);
   gtk_widget_class_bind_template_child (widget_class, CcPowerPanel, battery_bim_row_min);
+  gtk_widget_class_bind_template_child (widget_class, CcPowerPanel, charge_limit_group);
+  gtk_widget_class_bind_template_child (widget_class, CcPowerPanel, charge_limit_row);
+  gtk_widget_class_bind_template_child (widget_class, CcPowerPanel, charge_limit_value_row);
   gtk_widget_class_bind_template_child (widget_class, CcPowerPanel, battery_section);
   gtk_widget_class_bind_template_child (widget_class, CcPowerPanel, blank_screen_delay_row);
   gtk_widget_class_bind_template_child (widget_class, CcPowerPanel, blank_screen_group);
@@ -1536,6 +1544,18 @@ cc_power_panel_init (CcPowerPanel *self)
   self->interface_settings = g_settings_new ("org.gnome.desktop.interface");
   if (g_settings_schema_exist ("org.adishatz.Bim"))
     self->bim_settings = g_settings_new ("org.adishatz.Bim");
+
+  if (g_settings_schema_exist ("org.droidian.begonia.power")) {
+    self->charge_limit_settings = g_settings_new ("org.droidian.begonia.power");
+
+    g_settings_bind (self->charge_limit_settings, "charge-limit-enabled",
+                     self->charge_limit_row, "active",
+                     G_SETTINGS_BIND_DEFAULT);
+    g_settings_bind (self->charge_limit_settings, "charge-limit",
+                     self->charge_limit_value_row, "value",
+                     G_SETTINGS_BIND_DEFAULT);
+    gtk_widget_set_visible (GTK_WIDGET (self->charge_limit_group), TRUE);
+  }
 
   gtk_list_box_set_sort_func (self->battery_listbox,
                               (GtkListBoxSortFunc)battery_sort_func, NULL, NULL);
